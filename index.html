@@ -31,6 +31,8 @@
   input::placeholder{color:#4d5776}
   input:focus{border-color:var(--accent)}
   input[type=datetime-local]{color-scheme:dark}
+  select{width:100%;background:var(--field);border:1px solid transparent;border-radius:12px;padding:15px 16px;color:var(--text);font-size:14px;font-family:inherit;outline:none;cursor:pointer}
+  select:focus{border-color:var(--accent)}
   button{width:100%;margin-top:26px;padding:15px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;font-size:15px;cursor:pointer;transition:background .15s}
   button:hover{background:var(--accent-h)}
   button:disabled{opacity:.6;cursor:not-allowed}
@@ -104,6 +106,15 @@
       <form class="form" id="analyzeForm" autocomplete="off">
         <label for="apiKey">API key</label>
         <input id="apiKey" type="password" placeholder="x-api-key value" required />
+
+        <label for="preset">S3 path preset</label>
+        <select id="preset">
+          <option value="">— Select a load balancer (optional) —</option>
+          <option value="s3://intelb/AWSLogs/939371275774/elasticloadbalancing/ap-south-1/2026/11/05/">PROD Internal LB mFine</option>
+          <option value="s3://prodelb-logs-mfine/AWSLogs/939371275774/elasticloadbalancing/ap-south-1/2026/10/01/">PROD LB mFine</option>
+          <option value="s3://prod-mfine-public-alb-logs/prod-public-istio-gw-magento/AWSLogs/939371275774/elasticloadbalancing/ap-south-1/2026/10/02/">PROD EKS Applications</option>
+        </select>
+        <div class="hint">Selecting a preset fills the path below. You can edit it, e.g. change the date folder at the end (YYYY/MM/DD/).</div>
 
         <label for="s3">S3 path</label>
         <input id="s3" type="text" required
@@ -181,6 +192,16 @@ $("logoutBtn").addEventListener("click", () => {
 });
 
 if (sessionStorage.getItem("auth")) showApp(sessionStorage.getItem("auth"));
+
+/* ---------- S3 preset ---------- */
+$("preset").addEventListener("change", e => {
+  if (e.target.value){
+    $("s3").value = e.target.value;   // stays fully editable
+    $("s3").focus();
+    const n = $("s3").value.length;
+    $("s3").setSelectionRange(n, n);
+  }
+});
 
 /* ---------- Helpers ---------- */
 // "2026-12-11T17:24" or "2026-12-11T17:24:00" -> "2026-12-11 17:24:00"
